@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinPlay — Offline 3D Arcade &amp; Mini-Games</title>
+  <meta name="description" content="Play 9 fast-paced offline 3D arcade games, collect 16 metallic 3D avatars, and enjoy instant zero-account play on Android." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A0F'/%3E%3Cpolygon points='32,8 54,20 54,44 32,56 10,44 10,20' fill='%23121826' stroke='%2300F5D4' stroke-width='2.5'/%3E%3Cpath d='M32 8 L54 20 L54 44 L32 56' fill='none' stroke='%23FF2A85' stroke-width='2.5'/%3E%3Ctext x='22' y='39' fill='%2300F5D4' font-family='sans-serif' font-size='18' font-weight='900'%3ET%3C/text%3E%3Ctext x='33' y='39' fill='%23FF2A85' font-family='sans-serif' font-size='18' font-weight='900'%3EP%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0A0A0F;
+      --surface: #111522;
+      --surface-elevated: #171D30;
+      --border: #1E293B;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --cyan: #00F5D4;
+      --magenta: #FF2A85;
+      --gold: #F5B82E;
+      --blue-light: #60A5FA;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse 65% 45% at 15% 0%, rgba(0, 245, 212, 0.12), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 85% 5%, rgba(255, 42, 133, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      text-decoration: none;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand .t { color: var(--cyan); }
+    .brand .p { color: var(--magenta); }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav-links a:hover { color: #fff; }
+    .hero {
+      padding: 46px 0 38px;
+      text-align: center;
+    }
+    .hero-icon {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 36px rgba(0, 245, 212, 0.22), 0 0 42px rgba(255, 42, 133, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 184, 46, 0.45);
+      background: rgba(245, 184, 46, 0.1);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 auto 14px;
+      max-width: 720px;
+      font-size: clamp(32px, 5vw, 50px);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: #fff;
+    }
+    h1 span {
+      background: linear-gradient(90deg, var(--cyan), var(--gold), var(--magenta));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .subtitle {
+      margin: 0 auto 28px;
+      max-width: 600px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary {
+      background: linear-gradient(135deg, #00D2B8, #0284C7);
+      color: #06121A;
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: #fff;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .section-title {
+      margin: 48px 0 16px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+    }
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .game {
+      background: linear-gradient(160deg, var(--surface-elevated), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .game .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .game h4 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      color: #fff;
+    }
+    .game p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 56px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    footer a {
+      color: var(--blue-light);
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; }
+    code {
+      color: var(--cyan);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="./" class="brand">
+        <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TwinPlay icon" style="border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:#0A0A0F;">
+          <polygon points="32,8 54,20 32,32 10,20" fill="#182032" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="2"/>
+          <polygon points="10,20 32,32 32,56 10,44" fill="#0F1523" stroke="#00F5D4" stroke-width="2.5"/>
+          <polygon points="54,20 32,32 32,56 54,44" fill="#171022" stroke="#FF2A85" stroke-width="2.5"/>
+          <path d="M16 28 L28 34 M22 31 L22 45" stroke="#00F5D4" stroke-width="4" stroke-linecap="round"/>
+          <path d="M38 45 L38 33 L47 28 C50 26.5 50 34 46 36 L38 39.5" stroke="#FF2A85" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span><span class="t">Twin</span><span class="p">Play</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#games">Games</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TwinPlay 3D Emblem" class="hero-icon" style="background:#0A0A0F;">
+        <defs>
+          <linearGradient id="topFace" x1="16" y1="12" x2="80" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#222B42"/>
+            <stop offset="100%" stop-color="#111624"/>
+          </linearGradient>
+          <linearGradient id="leftFace" x1="14" y1="30" x2="48" y2="82" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#0D2532"/>
+            <stop offset="100%" stop-color="#090D16"/>
+          </linearGradient>
+          <linearGradient id="rightFace" x1="48" y1="30" x2="82" y2="82" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#2D1027"/>
+            <stop offset="100%" stop-color="#0B0914"/>
+          </linearGradient>
+        </defs>
+        <polygon points="48,12 80,30 48,48 16,30" fill="url(#topFace)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+        <polygon points="16,30 48,48 48,84 16,66" fill="url(#leftFace)" stroke="#00F5D4" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="80,30 48,48 48,84 80,66" fill="url(#rightFace)" stroke="#FF2A85" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M23 41 L42 51 M32.5 46 L32.5 68" stroke="#00F5D4" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M56 68 L56 49 L69 42 C74 39.5 74 51 68 54.5 L56 60.5" stroke="#FF2A85" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div><span class="badge">Offline 3D Arcade &amp; Mini-Games</span></div>
+      <h1>Instant 3D Arcade Action. <span>Zero Internet.</span></h1>
+      <p class="subtitle">
+        Jump into 9 fast-paced, hardware-accelerated 3D mini-games right on your phone. Customize your profile with 16 spin-ready 3D metallic avatars, track daily streaks, and play anytime with zero login.
+      </p>
+      <div class="cta-row">
+        <a href="#games" class="btn btn-primary">Explore All 9 Games</a>
+        <a href="privacy-policy.html" class="btn btn-secondary">Privacy &amp; Safety</a>
+      </div>
+    </section>
+
+    <div class="highlights">
+      <div class="card">
+        <h3>100% Offline Gameplay</h3>
+        <p>All 9 3D arenas run smoothly on-device using bundled offline WebGL assets — play on flights, commutes, or anywhere.</p>
+      </div>
+      <div class="card">
+        <h3>16 3D Metallic Avatars</h3>
+        <p>Equip 12 free and 4 VIP beveled 3D emblems on an interactive spin-to-inspect holo-ring pedestal.</p>
+      </div>
+      <div class="card">
+        <h3>Zero-Account Privacy</h3>
+        <p>No sign-ups, emails, cloud uploads, or stranger chat. Profiles, scores, and daily streaks stay strictly on your device.</p>
+      </div>
+      <div class="card">
+        <h3>Tuned for Smooth 60 FPS</h3>
+        <p>Crisp angled 3D stadium lighting and a built-in Low-Spec Mode toggle keep budget Android phones silky smooth.</p>
+      </div>
+    </div>
+
+    <h2 id="games" class="section-title">9 Offline 3D Mini-Games</h2>
+    <div class="games-grid">
+      <div class="game">
+        <span class="tag">Featured · Action</span>
+        <h4>Seam Air Hockey 3D</h4>
+        <p>Beveled glass-top stadium rink, glowing bouncing puck, metallic grip mallets, and power smashes.</p>
+      </div>
+      <div class="game">
+        <span class="tag">Sports</span>
+        <h4>Seam Soccer Duel 3D</h4>
+        <p>Angled 3D pitch with floodlight towers, rotating soccer ball, diving goalkeepers, and curved lofted shots.</p>
+      </div>
+      <div class="game">
+        <span class="tag">Arena</span>
+        <h4>Seam Tank Arena 3D</h4>
+        <p>Tracked armored tanks with rotating turrets, recoil barrels, reactive steel bunkers, and shell explosions.</p>
+      </div>
+      <div class="game">
+        <span class="tag">Puzzle</span>
+        <h4>Secret Bomb Squad 3D</h4>
+        <p>Rotating 3D armed time-bomb with live countdown display, colored wires, switches, and fast defusal rules.</p>
+      </div>
+      <div class="game">
+        <span class="tag">Reflex</span>
+        <h4>Quick-Draw Shootout 3D</h4>
+        <p>Articulated cyber duelists facing off in a neon canyon — wait for the gold flash and fire first.</p>
+      </div>
+      <div class="game">
+        <span class="tag">Timing</span>
+        <h4>Bridge Dash 3D</h4>
+        <p>Launch a 3D stunt truck off the ramp and align the adjustable sky bridge mid-air across canyon peaks.</p>
+      </div>
+      <div class="game">
+        <span class="tag">Classic</span>
+        <h4>Seam Pong 3D</h4>
+        <p>Fast-paced arcade rally reimagined inside an angled cyber court with neon paddles and energy trails.</p>
+      </div>
+      <div class="game">
+        <span class="tag">Arcade</span>
+        <h4>Kitchen Panic 3D</h4>
+        <p>High-energy stovetop rush with 3D handled pots, glowing burner grates, flames, and rising steam plumes.</p>
+      </div>
+      <div class="game">
+        <span class="tag">Strategy</span>
+        <h4>Duel Maps 3D</h4>
+        <p>Elevated isometric naval grid with multi-part 3D warships, shield domes, radar sweeps, and torpedoes.</p>
+      </div>
+    </div>
+
+    <footer>
+      <span>&copy; 2026 TwinPlay &middot; <code>com.twinplay.app</code></span>
+      <div class="footer-links">
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="app-ads.txt">app-ads.txt</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
